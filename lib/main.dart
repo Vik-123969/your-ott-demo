@@ -293,31 +293,85 @@ class _HomePageState extends State<HomePage> {
         ),
       );
 
+  Widget _featuredHero(List<OttTitle> list) {
+    final featured = list.isEmpty ? null : list.first;
+    final backdrop = featured?.backdrop;
+    final hasBackdrop = backdrop != null && backdrop.startsWith('https://');
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: SizedBox(
+        height: 225,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (hasBackdrop)
+              Image.network(backdrop, fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    const Color(0xFF090B12).withValues(alpha: .96),
+                    const Color(0xFF171D38).withValues(alpha: .72),
+                    const Color(0xFF4934A5).withValues(alpha: .48),
+                  ],
+                  begin: Alignment.bottomLeft,
+                  end: Alignment.topRight,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    featured == null ? 'YOUR OTT' : 'FEATURED • ${featured.typeLabel.toUpperCase()}',
+                    style: const TextStyle(color: Color(0xFFC8B9FF), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.4),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
+                    featured?.title ?? 'ONE APP. MANY WORLDS.',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 27, height: 1.05, fontWeight: FontWeight.w900),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
+                    featured?.synopsis.isNotEmpty == true ? featured!.synopsis : 'Movies and series across languages',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: featured == null ? null : () => _open(featured),
+                    icon: const Icon(Icons.play_arrow),
+                    label: Text(featured == null ? 'Explore catalogue' : 'Explore now'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _homeTab(List<OttTitle> list) {
     final movies = list.where((e) => e.type == 'movie').toList();
     final series = list.where((e) => e.type == 'series').toList();
     return RefreshIndicator(
       onRefresh: _refresh,
       child: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 28), children: [
-        Container(
-          height: 185,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(22),
-            gradient: const LinearGradient(colors: [Color(0xFF4934A5), Color(0xFF171D38)], begin: Alignment.topLeft, end: Alignment.bottomRight)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
-            const Text('ONE APP.\nMANY WORLDS.', style: TextStyle(fontSize: 27, height: 1.05, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 8),
-            const Text('Movies and series across languages', style: TextStyle(color: Colors.white70)),
-            const SizedBox(height: 12),
-            FilledButton.icon(onPressed: list.isEmpty ? null : () => _open(list.first), icon: const Icon(Icons.play_arrow), label: const Text('Explore now')),
-          ]),
-        ),
+        _featuredHero(list),
         const SizedBox(height: 18),
         _searchBox(),
         const SizedBox(height: 13),
         _filters(),
         const SizedBox(height: 22),
-        _header('Trending on Your OTT'),
+        _header('Recently Added'),
         _horizontal(list.take(10).toList()),
         const SizedBox(height: 22),
         _header('Movies'),
