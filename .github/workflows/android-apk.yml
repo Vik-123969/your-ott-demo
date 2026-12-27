@@ -65,3 +65,4 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
+# Rebuild APK so a fresh downloadable artifact is generated.
